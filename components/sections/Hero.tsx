@@ -97,18 +97,18 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy-deep/55 via-transparent to-transparent"
       />
 
-      {/* Top Editorial Bar: Minimal Coordinates + Floor & Mode Toggles */}
-      <Container className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 pt-4">
-        <div className="hero-rise hero-rise-1 flex items-center gap-3 text-[0.68rem] font-medium uppercase tracking-[0.26em] text-ivory/80">
+      {/* Top Editorial Bar: Clean Single-Row Controls on Desktop & Mobile */}
+      <Container className="pointer-events-none relative z-10 flex flex-col gap-3 pt-3 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+        <div className="hero-rise hero-rise-1 hidden items-center gap-3 text-[0.68rem] font-medium uppercase tracking-[0.26em] text-ivory/80 sm:flex">
           <span aria-hidden className="inline-block h-px w-8 bg-gold" />
           <span>{site.serviceAreas.join(" · ")}</span>
         </div>
 
-        <div className="hero-rise hero-rise-1 pointer-events-auto flex flex-wrap items-center gap-2">
+        <div className="hero-rise hero-rise-1 pointer-events-auto flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end sm:gap-2">
           <div
             role="tablist"
             aria-label="Inspect floor level"
-            className="flex items-center border border-ivory/20 bg-navy-deep/75 backdrop-blur-md"
+            className="flex shrink-0 items-center border border-ivory/20 bg-navy-deep/80 backdrop-blur-md"
           >
             {FLOORS.map((f) => {
               const active = floorFocus === f.id;
@@ -119,7 +119,7 @@ export function Hero() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFloorFocus(f.id)}
-                  className={`px-3 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] transition-colors ${
+                  className={`px-2 py-1.5 text-[0.55rem] font-medium uppercase tracking-[0.12em] transition-colors sm:px-3 sm:py-2 sm:text-[0.62rem] sm:tracking-[0.2em] ${
                     active ? "bg-ivory text-navy" : "text-ivory/75 hover:text-gold"
                   }`}
                 >
@@ -132,7 +132,7 @@ export function Hero() {
           <div
             role="tablist"
             aria-label="Architectural 3D view mode"
-            className="flex items-center border border-ivory/20 bg-navy-deep/75 backdrop-blur-md"
+            className="flex shrink-0 items-center border border-ivory/20 bg-navy-deep/80 backdrop-blur-md"
           >
             {MODES.map((m) => {
               const active = mode === m.id;
@@ -143,7 +143,7 @@ export function Hero() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMode(m.id)}
-                  className={`px-3 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] transition-colors ${
+                  className={`px-2 py-1.5 text-[0.55rem] font-medium uppercase tracking-[0.12em] transition-colors sm:px-3 sm:py-2 sm:text-[0.62rem] sm:tracking-[0.2em] ${
                     active ? "bg-gold text-navy" : "text-ivory/75 hover:text-gold"
                   }`}
                 >

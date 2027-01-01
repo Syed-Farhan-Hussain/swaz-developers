@@ -167,15 +167,16 @@ export function Hero3DScene({
     if (!container) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobileInit = window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobileInit,
       alpha: false,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !isMobileInit;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -206,8 +207,8 @@ export function Hero3DScene({
 
     const keyLight = new THREE.DirectionalLight("#ffedd4", 2.25);
     keyLight.position.set(13, 19, 14);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.castShadow = !isMobileInit;
+    keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 48;
     const d = 10;
@@ -859,10 +860,12 @@ export function Hero3DScene({
 
     const onPointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
-      pointerX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      pointerY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      if (e.pointerType === "mouse") {
+        pointerX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+        pointerY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      }
       if (isDragging) {
-        dragOffset += (e.clientX - lastClientX) * 0.0048;
+        dragOffset += (e.clientX - lastClientX) * (e.pointerType === "touch" ? 0.0085 : 0.0048);
         lastClientX = e.clientX;
       }
     };
@@ -872,6 +875,11 @@ export function Hero3DScene({
       downX = e.clientX;
       downY = e.clientY;
       lastClientX = e.clientX;
+      if (e.pointerType === "touch") {
+        try {
+          container.setPointerCapture(e.pointerId);
+        } catch {}
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
@@ -879,7 +887,7 @@ export function Hero3DScene({
       const wasDragging = isDragging;
       isDragging = false;
 
-      if (wasDragging && moved < 6 && onFloorClickRef.current) {
+      if (wasDragging && moved < 8 && onFloorClickRef.current) {
         const rect = container.getBoundingClientRect();
         ndc.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
         ndc.y = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
@@ -894,9 +902,14 @@ export function Hero3DScene({
       }
     };
 
+    const onPointerCancel = () => {
+      isDragging = false;
+    };
+
     container.addEventListener("pointermove", onPointerMove, { passive: true });
     container.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
 
     const onResize = () => {
       if (!container) return;
@@ -1000,6 +1013,7 @@ export function Hero3DScene({
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
       resizeObserver.disconnect();
       io.disconnect();
 
@@ -1026,7 +1040,8 @@ export function Hero3DScene({
     <div
       ref={containerRef}
       data-cursor="CLICK FLOOR"
-      className="absolute inset-0 cursor-grab active:cursor-grabbing"
+      style={{ touchAction: "pan-y" }}
+      className="absolute inset-0 cursor-grab select-none active:cursor-grabbing"
       aria-hidden
     />
   );
