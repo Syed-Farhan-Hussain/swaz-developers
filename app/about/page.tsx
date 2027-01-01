@@ -4,7 +4,7 @@ import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { ParallaxFrame } from "@/components/ui/ParallaxFrame";
+import { ScrollFrame } from "@/components/ui/ScrollFrame";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { Process } from "@/components/sections/Process";
 import { CallToAction } from "@/components/sections/CallToAction";
@@ -28,13 +28,13 @@ export default function AboutPage() {
       <Section labelledBy="who-title">
         <div className="grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <ParallaxFrame
+            <ScrollFrame
               src="/images/projects/1.jpeg"
               alt="Twilight residential exterior constructed by SWAZ Developers with stone cladding and warm lighting"
               sizes="(min-width: 1024px) 42vw, 100vw"
-              aspect="aspect-[4/5]"
-              speed={26}
-              className="group shadow-2xl shadow-navy/15"
+              aspect="aspect-[3/4]"
+              speed={48}
+              className="group border border-navy/12 shadow-2xl shadow-navy/15"
             />
           </div>
           <Reveal delay={120} className="lg:col-span-6 lg:col-start-7">

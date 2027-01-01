@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Project, ProjectCategory } from "@/lib/projects";
-import { ParallaxFrame } from "@/components/ui/ParallaxFrame";
+import { ScrollFrame } from "@/components/ui/ScrollFrame";
 import { ButtonLink } from "@/components/ui/Button";
 import { ArrowRight, ArrowUpRight, CloseIcon } from "@/components/ui/icons";
 
@@ -14,6 +14,21 @@ const categories: ("All" | ProjectCategory)[] = [
   "Architectural Design",
   "Detailing",
 ];
+
+function resolveCover(cover: string): string {
+  // Automatically serve the clean cropped derivative if an older DB record references 5.jpeg
+  if (cover === "/images/projects/5.jpeg") {
+    return "/images/projects/5-cropped.jpeg";
+  }
+  return cover;
+}
+
+function resolveAspect(cover: string): "aspect-[4/3]" | "aspect-[3/4]" {
+  if (cover.endsWith("/3.jpeg") || cover.endsWith("/4.jpeg")) {
+    return "aspect-[4/3]";
+  }
+  return "aspect-[3/4]";
+}
 
 export function ProjectGrid({
   projects,
@@ -58,7 +73,7 @@ export function ProjectGrid({
         <div
           role="tablist"
           aria-label="Filter projects"
-          className="mb-12 flex flex-wrap gap-3 border-b border-navy/15 pb-6"
+          className="mb-14 flex flex-wrap gap-3 border-b border-navy/15 pb-6"
         >
           {categories.map((cat) => {
             const isActive = filter === cat;
@@ -85,36 +100,21 @@ export function ProjectGrid({
         </div>
       )}
 
-      <ul className="grid gap-8 md:grid-cols-12 md:gap-10">
+      {/* Clean editorial gallery: unobstructed photography + museum captions below */}
+      <ul className="grid gap-x-10 gap-y-16 md:grid-cols-12">
         {visible.map((project, i) => {
-          // Editorial asymmetric grid rhythm
-          const layoutClass =
-            visible.length >= 4
-              ? i === 0
-                ? "md:col-span-7"
-                : i === 1
-                  ? "md:col-span-5 md:mt-16"
-                  : i === 2
-                    ? "md:col-span-5"
-                    : i === 3
-                      ? "md:col-span-7 md:mt-12"
-                      : "md:col-span-8 md:col-start-3"
-              : i % 2 === 1
-                ? "md:col-span-6 md:mt-14"
-                : "md:col-span-6";
+          const coverSrc = resolveCover(project.cover);
+          const aspect = resolveAspect(coverSrc);
+          const isLandscape = aspect === "aspect-[4/3]";
 
-          const aspect =
-            visible.length >= 4 && (i === 0 || i === 3 || i === 4)
-              ? "aspect-[4/3]"
-              : "aspect-[4/5]";
-
-          const sizes =
-            visible.length >= 4 && (i === 0 || i === 3 || i === 4)
-              ? "(min-width: 768px) 60vw, 100vw"
-              : "(min-width: 768px) 44vw, 100vw";
+          const colClass = isLandscape
+            ? "md:col-span-7"
+            : i % 2 === 1
+              ? "md:col-span-5 md:mt-16"
+              : "md:col-span-5";
 
           return (
-            <li key={project.slug} className={layoutClass}>
+            <li key={project.slug} className={colClass}>
               <article className="group">
                 <button
                   type="button"
@@ -122,50 +122,38 @@ export function ProjectGrid({
                   aria-label={`Inspect ${project.title}`}
                   className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
                 >
-                  <ParallaxFrame
-                    src={project.cover}
+                  <ScrollFrame
+                    src={coverSrc}
                     alt={project.coverAlt}
-                    sizes={sizes}
+                    sizes={
+                      isLandscape
+                        ? "(min-width: 768px) 58vw, 100vw"
+                        : "(min-width: 768px) 42vw, 100vw"
+                    }
                     aspect={aspect}
-                    speed={i % 2 === 0 ? 24 : 36}
-                    delay={(i % 2) * 100}
-                    imageClass={project.imageClass}
-                    className="shadow-xl shadow-navy/15"
-                  >
-                    {/* Gradient scrim */}
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent opacity-85 transition-opacity duration-500 group-hover:opacity-95"
-                    />
-                    {/* Animated gold inner frame on hover */}
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-4 border border-gold/0 transition-colors duration-500 group-hover:border-gold/55"
-                    />
-                    {/* Top index & tag */}
-                    <div className="absolute top-5 right-5 left-5 flex items-center justify-between gap-4">
-                      <span className="border border-gold/45 bg-navy/80 px-3 py-1 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-gold backdrop-blur-sm">
-                        {project.tag}
+                    speed={i % 2 === 0 ? 44 : 62}
+                    scaleFrom={1.14}
+                    className="w-full border border-navy/12 shadow-xl shadow-navy/10"
+                  />
+
+                  {/* Editorial caption below the frame — zero dark scrim over image */}
+                  <div className="mt-5 border-t border-navy/15 pt-4 transition-colors duration-300 group-hover:border-gold">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-[0.68rem] font-medium uppercase tracking-[0.24em] text-steel">
+                        {String(i + 1).padStart(2, "0")} · {project.tag}
                       </span>
-                      <span className="text-xs font-medium tabular-nums text-ivory/80">
-                        {String(i + 1).padStart(2, "0")}
+                      <span className="inline-flex items-center gap-1 text-[0.68rem] uppercase tracking-[0.2em] text-navy/60 transition-colors group-hover:text-gold">
+                        View
+                        <ArrowUpRight width={14} height={14} />
                       </span>
                     </div>
-                    {/* Bottom title & view prompt */}
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-ivory sm:p-8">
-                      <div className="transition-transform duration-500 group-hover:-translate-y-1">
-                        <h3 className="font-display text-2xl leading-tight sm:text-3xl lg:text-4xl">
-                          {project.title}
-                        </h3>
-                        <p className="mt-2 max-w-md text-xs leading-relaxed text-ivory/80 sm:text-sm">
-                          {project.summary}
-                        </p>
-                      </div>
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-ivory/30 bg-navy/60 text-gold backdrop-blur-sm transition-all duration-300 group-hover:border-gold group-hover:bg-gold group-hover:text-navy">
-                        <ArrowUpRight width={20} height={20} />
-                      </span>
-                    </div>
-                  </ParallaxFrame>
+                    <h3 className="mt-2 font-display text-2xl leading-tight text-navy transition-colors group-hover:text-steel sm:text-3xl">
+                      {project.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate">
+                      {project.summary}
+                    </p>
+                  </div>
                 </button>
               </article>
             </li>
@@ -173,13 +161,13 @@ export function ProjectGrid({
         })}
       </ul>
 
-      {/* Fullscreen Deep Navy Lightbox */}
+      {/* Clean Fullscreen Deep Navy Lightbox (zero cropping) */}
       {activeProject && lightboxIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={activeProject.title}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-navy/96 p-5 text-ivory backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-navy-deep/96 p-5 text-ivory backdrop-blur-md sm:p-8"
           onClick={() => setLightboxIndex(null)}
         >
           <div
@@ -204,17 +192,17 @@ export function ProjectGrid({
             className="mx-auto my-4 grid w-full max-w-6xl flex-1 items-center gap-8 overflow-hidden lg:grid-cols-12"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative mx-auto aspect-[4/5] max-h-[68vh] w-full max-w-2xl overflow-hidden border border-ivory/15 bg-navy-deep lg:col-span-7">
+            <div className="relative mx-auto h-[58vh] w-full overflow-hidden border border-ivory/15 bg-navy lg:col-span-7 lg:h-[70vh]">
               <Image
-                src={activeProject.cover}
+                src={resolveCover(activeProject.cover)}
                 alt={activeProject.coverAlt}
                 fill
-                sizes="(min-width: 1024px) 55vw, 95vw"
-                className={`object-cover object-center ${activeProject.imageClass ?? ""}`}
+                sizes="(min-width: 1024px) 58vw, 95vw"
+                className="object-contain object-center"
               />
             </div>
 
-            <div className="space-y-6 lg:col-span-5">
+            <div className="space-y-5 lg:col-span-5">
               <p className="text-xs uppercase tracking-[0.26em] text-gold">
                 {activeProject.category}
               </p>
@@ -224,7 +212,7 @@ export function ProjectGrid({
               <p className="text-sm leading-relaxed text-mist sm:text-base">
                 {activeProject.summary}
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="pt-2">
                 <Link
                   href="/contact"
                   onClick={() => setLightboxIndex(null)}
@@ -263,7 +251,9 @@ export function ProjectGrid({
 
       {visible.length === 0 && (
         <div className="border border-navy/15 bg-ivory-deep/60 p-10 text-center">
-          <p className="font-display text-3xl text-navy">No photographs in this category yet.</p>
+          <p className="font-display text-3xl text-navy">
+            No photographs in this category yet.
+          </p>
           <ButtonLink href="/contact" className="mt-6">
             Discuss Your Project
           </ButtonLink>

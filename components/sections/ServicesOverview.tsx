@@ -12,34 +12,40 @@ import { ArrowUpRight } from "@/components/ui/icons";
 const serviceMedia = [
   {
     src: "/images/projects/1.jpeg",
-    alt: "Twilight residential house construction exterior",
-    imageClass: "object-center",
+    alt: "Twilight front elevation of a completed residential house",
+    orientation: "portrait" as const,
+    plate: "Residential Exterior · Twilight",
   },
   {
     src: "/images/projects/2.jpeg",
-    alt: "Custom home construction facade and entrance approach",
-    imageClass: "object-center",
-  },
-  {
-    src: "/images/projects/3.jpeg",
-    alt: "Illuminated exterior elevation and facade finish",
-    imageClass: "object-center",
+    alt: "Custom home upper facade with vertical architectural fins and stone cladding",
+    orientation: "portrait" as const,
+    plate: "Custom Facade · Vertical Fins",
   },
   {
     src: "/images/projects/4.jpeg",
-    alt: "Timber doors, ceiling cove lighting, and tile detailing",
-    imageClass: "object-center",
+    alt: "Illuminated night rooftop terrace and modern architectural pavilion",
+    orientation: "landscape" as const,
+    plate: "Rooftop & Structural Upgrade",
   },
   {
-    src: "/images/projects/5.jpeg",
-    alt: "Contemporary three-storey architectural design elevation",
-    imageClass: "object-center scale-[1.52]",
+    src: "/images/projects/3.jpeg",
+    alt: "Interior granite staircase, backlit stone niches, and warm amber cove ceiling",
+    orientation: "landscape" as const,
+    plate: "Interior Finishing & Lighting",
+  },
+  {
+    src: "/images/projects/5-cropped.jpeg",
+    alt: "Contemporary three-storey architectural elevation concept render",
+    orientation: "portrait" as const,
+    plate: "Architectural Elevation Study",
   },
 ] as const;
 
 export function ServicesOverview() {
   const [active, setActive] = useState(0);
   const current = services[active] ?? services[0];
+  const currentMedia = serviceMedia[active] ?? serviceMedia[0];
 
   return (
     <Section tone="deep" labelledBy="services-title">
@@ -47,15 +53,21 @@ export function ServicesOverview() {
         <SectionHeading
           id="services-title"
           index="02"
-          eyebrow="Services"
+          eyebrow="Capabilities"
           title="From first drawing to final finish."
-          intro="Bring your own architectural design or work with our architects — we cover every stage of building a home."
+          intro="Bring your own architectural design or work with our architects — we manage every discipline of residential building."
         />
       </Reveal>
 
-      {/* Mobile / tablet interactive visual preview */}
+      {/* Mobile / tablet clean architectural preview (zero heavy scrim over photo) */}
       <div className="mt-10 lg:hidden">
-        <div className="relative aspect-[4/3] overflow-hidden bg-navy shadow-xl shadow-navy/15">
+        <div
+          className={`relative mx-auto overflow-hidden border border-navy/15 bg-navy shadow-xl shadow-navy/15 ${
+            currentMedia.orientation === "portrait"
+              ? "max-w-sm aspect-[3/4]"
+              : "aspect-[4/3]"
+          }`}
+        >
           {serviceMedia.map((media, i) => (
             <div
               key={media.src}
@@ -68,22 +80,17 @@ export function ServicesOverview() {
                 alt={media.alt}
                 fill
                 sizes="100vw"
-                className={`object-cover ${media.imageClass}`}
+                className="object-cover object-center"
               />
             </div>
           ))}
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/20 to-transparent"
-          />
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-ivory">
-            <div>
-              <p className="text-[0.68rem] font-medium uppercase tracking-[0.24em] text-gold">
-                0{active + 1} · {current.shortTitle}
-              </p>
-              <p className="mt-1 font-display text-2xl">{current.title}</p>
-            </div>
-          </div>
+        </div>
+
+        <div className="mt-3 flex items-baseline justify-between border-b border-navy/15 pb-3">
+          <p className="text-[0.68rem] font-medium uppercase tracking-[0.22em] text-steel">
+            0{active + 1} · {current.shortTitle}
+          </p>
+          <p className="text-xs text-slate">{currentMedia.plate}</p>
         </div>
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
@@ -104,7 +111,7 @@ export function ServicesOverview() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:items-start">
+      <div className="mt-10 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:items-start">
         <ul className="border-t border-navy/15 lg:col-span-7">
           {services.map((service, i) => {
             const isSelected = i === active;
@@ -114,8 +121,8 @@ export function ServicesOverview() {
                   href={`/services#${service.slug}`}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
-                  className={`group grid grid-cols-[auto_1fr_auto] items-start gap-x-6 gap-y-2 py-7 transition-all duration-300 sm:gap-x-8 ${
-                    isSelected ? "text-navy lg:pl-3" : "text-graphite"
+                  className={`group grid grid-cols-[auto_1fr_auto] items-start gap-x-6 gap-y-2 py-8 transition-all duration-300 sm:gap-x-8 ${
+                    isSelected ? "text-navy lg:pl-4" : "text-graphite"
                   }`}
                 >
                   <span
@@ -133,7 +140,7 @@ export function ServicesOverview() {
                     >
                       {service.title}
                     </h3>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-slate sm:text-base">
+                    <p className="mt-2.5 max-w-md text-sm leading-relaxed text-slate sm:text-base">
                       {service.summary}
                     </p>
                   </div>
@@ -152,38 +159,60 @@ export function ServicesOverview() {
           })}
         </ul>
 
-        {/* Desktop sticky cross-fading architectural viewport */}
+        {/* Desktop sticky unobstructed architectural plate */}
         <div className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block">
-          <div className="relative aspect-[4/5] overflow-hidden bg-navy shadow-2xl shadow-navy/20">
-            {serviceMedia.map((media, i) => (
-              <div
-                key={media.src}
-                className={`absolute inset-0 transition-all duration-700 ease-out ${
-                  i === active ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"
-                }`}
-              >
-                <Image
-                  src={media.src}
-                  alt={media.alt}
-                  fill
-                  sizes="40vw"
-                  className={`object-cover ${media.imageClass}`}
-                />
+          <div className="flex flex-col">
+            <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-navy-deep p-5 shadow-2xl shadow-navy/15">
+              {serviceMedia.map((media, i) => {
+                const isCurrent = i === active;
+                const boxClass =
+                  media.orientation === "portrait"
+                    ? "h-full w-full"
+                    : "w-full aspect-[4/3]";
+
+                return (
+                  <div
+                    key={media.src}
+                    className={`absolute inset-5 flex items-center justify-center transition-all duration-700 ease-out ${
+                      isCurrent
+                        ? "opacity-100"
+                        : "pointer-events-none opacity-0"
+                    }`}
+                    style={{
+                      clipPath: isCurrent
+                        ? "inset(0% 0% 0% 0%)"
+                        : "inset(6% 0% 6% 0%)",
+                    }}
+                  >
+                    <div
+                      className={`relative overflow-hidden transition-transform duration-700 ease-out ${boxClass} ${
+                        isCurrent ? "scale-100" : "scale-105"
+                      }`}
+                    >
+                      <Image
+                        src={media.src}
+                        alt={media.alt}
+                        fill
+                        sizes="36vw"
+                        className="object-cover object-center"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Clean architectural plate caption below the frame */}
+            <div className="mt-4 flex items-baseline justify-between border-t border-navy/15 pt-3.5">
+              <div>
+                <p className="text-[0.68rem] font-medium uppercase tracking-[0.24em] text-gold">
+                  0{active + 1} · {current.shortTitle}
+                </p>
+                <p className="mt-1 font-display text-2xl text-navy">
+                  {current.title}
+                </p>
               </div>
-            ))}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-navy/20"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-4 border border-gold/30"
-            />
-            <div className="absolute right-7 bottom-7 left-7 text-ivory">
-              <p className="text-xs font-medium uppercase tracking-[0.26em] text-gold">
-                0{active + 1} · {current.shortTitle}
-              </p>
-              <p className="mt-2 font-display text-3xl leading-tight">{current.title}</p>
+              <p className="text-xs text-slate">{currentMedia.plate}</p>
             </div>
           </div>
         </div>
