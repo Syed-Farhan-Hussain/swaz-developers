@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { residenceMonograph, type ResidenceChapter } from "@/lib/projects";
 import { Container } from "@/components/ui/Container";
 import { ScrollFrame } from "@/components/ui/ScrollFrame";
@@ -11,13 +11,14 @@ import { ArrowRight, CloseIcon } from "@/components/ui/icons";
 /**
  * Sticky-scroll architectural monograph for the 4 views of the completed residence.
  * Desktop: pinned full-viewport stage where scroll progress continuously scrubs
- * clip-path transitions, scale settle, and synchronized editorial copy.
- * Mobile: clean vertical editorial sequence respecting native portrait/landscape ratios.
+ * clip-path transitions, scale settle, ghost numeral depth, and synchronized copy,
+ * paired with subtle 2.5D pointer perspective tilt on the active architectural plate.
  */
 export function ResidenceShowcase() {
   const chapters = residenceMonograph.chapters;
   const stageRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [lightboxChapter, setLightboxChapter] = useState<ResidenceChapter | null>(null);
@@ -95,6 +96,23 @@ export function ResidenceShowcase() {
     window.scrollTo({ top: targetTop, behavior: "smooth" });
   }
 
+  function handleViewportMove(e: PointerEvent<HTMLDivElement>) {
+    const el = tiltRef.current;
+    if (!el) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    const rotY = nx * 7;
+    const rotX = ny * -6;
+    el.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  }
+
+  function handleViewportLeave() {
+    if (tiltRef.current) {
+      tiltRef.current.style.transform = "perspective(1200px) rotateX(0deg) rotateY(0deg)";
+    }
+  }
+
   const active = chapters[activeIndex] ?? chapters[0];
 
   return (
@@ -102,15 +120,25 @@ export function ResidenceShowcase() {
       aria-labelledby="residence-monograph-title"
       className="relative bg-navy text-ivory"
     >
-      {/* Subtle architectural grid */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-blueprint opacity-30"
+        className="pointer-events-none absolute inset-0 bg-blueprint opacity-25"
       />
 
       {/* Desktop Pinned Sticky-Scroll Stage */}
-      <div ref={stageRef} className="relative hidden lg:block lg:h-[320vh]">
+      <div ref={stageRef} className="relative hidden lg:block lg:h-[340vh]">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+          {/* Monumental ghost chapter numeral drifting behind */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-8 bottom-4 select-none font-display text-[22rem] leading-none font-semibold text-ivory/[0.03] transition-transform duration-500"
+            style={{
+              transform: `translate3d(0, ${((0.5 - scrollProgress) * 60).toFixed(1)}px, 0)`,
+            }}
+          >
+            {active.index}
+          </span>
+
           <Container className="relative z-10 w-full">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               {/* Left: Editorial Narrative & Synchronized Chapter Index */}
@@ -122,17 +150,13 @@ export function ResidenceShowcase() {
 
                 <h2
                   id="residence-monograph-title"
-                  className="mt-5 font-display text-5xl leading-[0.98] font-medium text-ivory xl:text-6xl"
+                  className="mt-5 font-display text-5xl leading-[0.96] font-medium text-ivory xl:text-6xl"
                 >
                   {residenceMonograph.title}
                 </h2>
 
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-mist">
-                  {residenceMonograph.subtitle}
-                </p>
-
                 {/* Active Chapter Synchronized Copy + Continuous Gold Progress Rail */}
-                <div className="relative mt-10 flex gap-6 border-t border-ivory/15 pt-8">
+                <div className="relative mt-8 flex gap-6 border-t border-ivory/15 pt-7">
                   <div className="relative w-[2px] shrink-0 bg-ivory/15">
                     <div
                       ref={progressBarRef}
@@ -180,7 +204,8 @@ export function ResidenceShowcase() {
                 <div className="mt-8">
                   <Link
                     href="/projects"
-                    className="group inline-flex items-center gap-3 border-b border-ivory/40 pb-1.5 text-sm font-medium text-ivory transition-colors hover:border-gold hover:text-gold"
+                    data-cursor="EXPLORE"
+                    className="group inline-flex items-center gap-3 border-b border-ivory/40 pb-1.5 text-xs font-medium uppercase tracking-[0.24em] text-ivory transition-colors hover:border-gold hover:text-gold"
                   >
                     Inspect full gallery
                     <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -188,60 +213,70 @@ export function ResidenceShowcase() {
                 </div>
               </div>
 
-              {/* Right: Clean, Unobstructed Native-Ratio Architectural Viewport */}
+              {/* Right: Clean, Unobstructed Native-Ratio Architectural Viewport with 2.5D Tilt */}
               <div className="flex flex-col items-center lg:col-span-7">
-                <div className="relative flex h-[74vh] w-full items-center justify-center">
-                  {chapters.map((ch, idx) => {
-                    const isCurrent = idx === activeIndex;
-                    const segStart = idx / chapters.length;
-                    const segLen = 1 / chapters.length;
-                    const localP = Math.max(
-                      0,
-                      Math.min(1, (scrollProgress - segStart) / segLen),
-                    );
-                    const dynamicScale = isCurrent ? 1.07 - localP * 0.07 : 1.1;
+                <div
+                  onPointerMove={handleViewportMove}
+                  onPointerLeave={handleViewportLeave}
+                  className="relative flex h-[74vh] w-full items-center justify-center"
+                >
+                  <div
+                    ref={tiltRef}
+                    className="relative flex h-full w-full items-center justify-center transition-transform duration-300 ease-out will-change-transform"
+                  >
+                    {chapters.map((ch, idx) => {
+                      const isCurrent = idx === activeIndex;
+                      const segStart = idx / chapters.length;
+                      const segLen = 1 / chapters.length;
+                      const localP = Math.max(
+                        0,
+                        Math.min(1, (scrollProgress - segStart) / segLen),
+                      );
+                      const dynamicScale = isCurrent ? 1.08 - localP * 0.08 : 1.12;
 
-                    const frameSizeClass =
-                      ch.orientation === "portrait"
-                        ? "h-full max-h-[72vh] aspect-[3/4]"
-                        : "w-full max-w-[96%] aspect-[4/3]";
+                      const frameSizeClass =
+                        ch.orientation === "portrait"
+                          ? "h-full max-h-[72vh] aspect-[3/4]"
+                          : "w-full max-w-[96%] aspect-[4/3]";
 
-                    return (
-                      <button
-                        key={ch.id}
-                        type="button"
-                        onClick={() => setLightboxChapter(ch)}
-                        aria-label={`Inspect ${ch.title} full screen`}
-                        aria-hidden={!isCurrent}
-                        tabIndex={isCurrent ? 0 : -1}
-                        className={`group absolute flex items-center justify-center transition-all duration-700 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${
-                          isCurrent
-                            ? "pointer-events-auto opacity-100"
-                            : "pointer-events-none opacity-0"
-                        } ${frameSizeClass}`}
-                        style={{
-                          clipPath: isCurrent
-                            ? "inset(0% 0% 0% 0%)"
-                            : "inset(8% 0% 8% 0%)",
-                        }}
-                      >
-                        <div className="relative h-full w-full overflow-hidden border border-ivory/15 bg-navy-deep shadow-2xl shadow-black/50">
-                          <div
-                            className="relative h-full w-full transition-transform duration-300 ease-out"
-                            style={{ transform: `scale(${dynamicScale.toFixed(4)})` }}
-                          >
-                            <Image
-                              src={ch.src}
-                              alt={ch.alt}
-                              fill
-                              sizes="(min-width: 1024px) 52vw, 100vw"
-                              className="object-cover object-center"
-                            />
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          data-cursor="VIEW"
+                          onClick={() => setLightboxChapter(ch)}
+                          aria-label={`Inspect ${ch.title} full screen`}
+                          aria-hidden={!isCurrent}
+                          tabIndex={isCurrent ? 0 : -1}
+                          className={`group absolute flex items-center justify-center transition-all duration-700 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${
+                            isCurrent
+                              ? "pointer-events-auto opacity-100"
+                              : "pointer-events-none opacity-0"
+                          } ${frameSizeClass}`}
+                          style={{
+                            clipPath: isCurrent
+                              ? "inset(0% 0% 0% 0%)"
+                              : "inset(9% 0% 9% 0%)",
+                          }}
+                        >
+                          <div className="relative h-full w-full overflow-hidden border border-ivory/15 bg-navy-deep shadow-2xl shadow-black/50">
+                            <div
+                              className="relative h-full w-full transition-transform duration-300 ease-out"
+                              style={{ transform: `scale(${dynamicScale.toFixed(4)})` }}
+                            >
+                              <Image
+                                src={ch.src}
+                                alt={ch.alt}
+                                fill
+                                sizes="(min-width: 1024px) 52vw, 100vw"
+                                className="object-cover object-center"
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    );
-                  })}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Unobstructed Museum Caption Beneath Image */}
@@ -249,7 +284,7 @@ export function ResidenceShowcase() {
                   <span>
                     {active.index} · {active.title}
                   </span>
-                  <span className="text-gold">Click image to enlarge</span>
+                  <span className="text-gold">Click plate to enlarge</span>
                 </div>
               </div>
             </div>

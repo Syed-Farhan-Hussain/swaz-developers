@@ -1,42 +1,57 @@
 import { whyChooseUs } from "@/lib/content";
 import { Section } from "@/components/ui/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
+import { HairlineDivider } from "@/components/ui/HairlineDivider";
 
 export function WhyChooseUs({ index = "04" }: { index?: string }) {
   return (
-    <Section tone="navy" labelledBy="why-title" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-blueprint opacity-70" />
-      <div className="relative">
-        <Reveal>
-          <SectionHeading
+    <Section tone="navy" labelledBy="why-title" className="relative overflow-hidden py-24 sm:py-32">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-blueprint opacity-30" />
+
+      <div className="relative grid gap-14 lg:grid-cols-12 lg:gap-12">
+        {/* Sticky left editorial title */}
+        <Reveal className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+          <p className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.26em] text-gold">
+            <span aria-hidden className="inline-block h-px w-8 bg-gold" />
+            {index ? `${index} · ` : ""}Studio Principles
+          </p>
+          <h2
             id="why-title"
-            index={index}
-            eyebrow="Why Choose SWAZ"
-            title="Built on clarity, care and accountability."
-            dark
-          />
+            className="mt-5 font-display text-4xl leading-[0.98] font-medium text-ivory sm:text-5xl"
+          >
+            Built on clarity, care &amp; accountability.
+          </h2>
+          <HairlineDivider tone="gold" className="my-8 max-w-[9rem]" />
+          <p className="text-sm leading-relaxed text-mist sm:text-base">
+            Every residence is managed with direct engineering oversight, transparent
+            specifications, and disciplined finishing standards.
+          </p>
         </Reveal>
-        <ul className="mt-16 grid border-t border-l border-ivory/15 sm:grid-cols-2 lg:grid-cols-3">
+
+        {/* Asymmetrical typographic ledger — replaces generic 3x2 card grid */}
+        <ol className="border-t border-ivory/15 lg:col-span-8">
           {whyChooseUs.map((item, i) => (
             <li
               key={item.title}
-              className="border-r border-b border-ivory/15 transition-colors duration-300 hover:bg-steel/30"
+              className="group border-b border-ivory/15 transition-colors duration-500 hover:bg-steel/20"
             >
-              <Reveal delay={(i % 3) * 80} className="h-full p-8 sm:p-10">
-                <span className="text-xs font-medium tabular-nums text-gold">
+              <Reveal
+                delay={(i % 3) * 60}
+                className="grid gap-4 py-8 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:px-4 sm:py-10"
+              >
+                <span className="font-display text-3xl text-gold/80 transition-colors group-hover:text-gold sm:col-span-2 sm:text-4xl">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-6 font-display text-2xl text-ivory sm:text-3xl">
+                <h3 className="font-display text-2xl leading-tight text-ivory transition-transform duration-300 group-hover:translate-x-1 sm:col-span-4 sm:text-3xl">
                   {item.title}
                 </h3>
-                <p className="mt-4 text-sm leading-relaxed text-mist sm:text-base">
+                <p className="text-sm leading-relaxed text-mist sm:col-span-6 sm:text-base">
                   {item.text}
                 </p>
               </Reveal>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </Section>
   );

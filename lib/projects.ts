@@ -100,13 +100,13 @@ export const residenceMonograph = {
 };
 
 export const elevationStudy = {
-  eyebrow: "Architectural Design · Concept Study",
-  title: "Contemporary Three-Storey Elevation",
-  tag: "Architectural Elevation",
+  eyebrow: "25'×50' (5 Marla) · Architectural Design",
+  title: "Contemporary Three-Storey Residence",
+  tag: "25'×50' Elevation Render",
   summary:
-    "A layered three-storey residential design study defined by warm linear contour lighting, deep charcoal framing, glass balconies, and clean vertical proportion.",
-  src: "/images/projects/5-cropped.jpeg",
-  alt: "Contemporary three-storey residential architectural elevation render with warm linear contour lighting, glass balconies, and landscaped frontage",
+    "A three-storey 25'×50' residential design featuring a 12'×15'9\" car porch, fluted charcoal balcony, warm linear LED contour framing, four bedrooms across ground and first floors, and a rooftop mumty pavilion.",
+  src: "/images/projects/25x50 for 3d.png",
+  alt: "High-resolution 25x50 three-storey contemporary residential architectural elevation render with warm linear LED contour lighting, fluted charcoal balcony, glass railings, and landscaped front",
 };
 
 /**

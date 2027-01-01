@@ -6,6 +6,8 @@ import { services } from "@/lib/services";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
+import { ArchitecturalCursor } from "@/components/ui/ArchitecturalCursor";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -83,6 +85,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <SmoothScroll />
+        <ArchitecturalCursor />
         <Header />
         <main id="main" className="flex-1">
           {children}

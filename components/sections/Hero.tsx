@@ -1,58 +1,55 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { site, whatsappLink } from "@/lib/site";
 import { Container } from "@/components/ui/Container";
-import { ButtonLink } from "@/components/ui/Button";
-import { Eyebrow } from "@/components/ui/SectionHeading";
-import { ArrowRight, WhatsAppIcon } from "@/components/ui/icons";
+import { ArrowRight } from "@/components/ui/icons";
+import {
+  Hero3DScene,
+  type ClickableFloor,
+  type FloorFocus,
+  type SceneMode,
+} from "./Hero3DScene";
+
+const MODES: { id: SceneMode; label: string }[] = [
+  { id: "night", label: "Night" },
+  { id: "blueprint", label: "Blueprint" },
+];
+
+const FLOORS: { id: FloorFocus; label: string }[] = [
+  { id: "all", label: "Overview" },
+  { id: "ground", label: "Ground" },
+  { id: "first", label: "First" },
+  { id: "roof", label: "Roof" },
+];
 
 export function Hero() {
+  const [mode, setMode] = useState<SceneMode>("night");
+  const [floorFocus, setFloorFocus] = useState<FloorFocus>("all");
   const sectionRef = useRef<HTMLElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
-  const primaryFrameRef = useRef<HTMLDivElement>(null);
-  const primaryMediaRef = useRef<HTMLDivElement>(null);
-  const secondaryFrameRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const scrollProgressRef = useRef(0);
 
-  // Genuine scroll-scrubbed hero choreography (0 -> 1 across first viewport)
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) return;
-
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let rafId = 0;
 
     const update = () => {
       rafId = 0;
       const rect = section.getBoundingClientRect();
       const h = rect.height || window.innerHeight || 1;
-      // 0 at top of page, 1 when hero has scrolled out
       const p = Math.max(0, Math.min(1, -rect.top / h));
-      const isMobile = window.innerWidth < 1024;
+      scrollProgressRef.current = p;
 
-      if (copyRef.current) {
-        const copyY = p * (isMobile ? 24 : 56);
-        const copyOpacity = Math.max(0.18, 1 - p * 0.85);
-        copyRef.current.style.transform = `translate3d(0, ${copyY.toFixed(1)}px, 0)`;
-        copyRef.current.style.opacity = copyOpacity.toFixed(3);
-      }
-
-      if (primaryFrameRef.current) {
-        const frameY = -p * (isMobile ? 24 : 64);
-        primaryFrameRef.current.style.transform = `translate3d(0, ${frameY.toFixed(1)}px, 0)`;
-      }
-
-      if (primaryMediaRef.current) {
-        const scale = 1 + p * 0.12;
-        primaryMediaRef.current.style.transform = `scale(${scale.toFixed(4)})`;
-      }
-
-      if (secondaryFrameRef.current) {
-        const secY = -p * (isMobile ? 42 : 118);
-        secondaryFrameRef.current.style.transform = `translate3d(0, ${secY.toFixed(1)}px, 0)`;
+      if (!reducedMotion && titleRef.current) {
+        const lift = -p * 68;
+        const opacity = Math.max(0.12, 1 - p * 1.15);
+        titleRef.current.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0)`;
+        titleRef.current.style.opacity = opacity.toFixed(3);
       }
     };
 
@@ -70,35 +67,107 @@ export function Hero() {
     };
   }, []);
 
+  function handle3DFloorClick(floor: ClickableFloor) {
+    setFloorFocus(floor);
+  }
+
+  const isInside = floorFocus !== "all";
+
   return (
     <section
       ref={sectionRef}
       aria-labelledby="hero-title"
       className="relative -mt-20 flex min-h-[100svh] flex-col justify-between overflow-hidden bg-navy pt-24 text-ivory"
     >
-      {/* Subtle architectural coordinate grid & ambient steel glow */}
+      {/* Full-bleed interactive 25'x50' Three.js residence (Night mode by default) */}
+      <Hero3DScene
+        mode={mode}
+        floorFocus={floorFocus}
+        scrollProgressRef={scrollProgressRef}
+        onFloorClick={handle3DFloorClick}
+      />
+
+      {/* Subtle peripheral vignette */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-blueprint opacity-35"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/80 via-transparent to-navy-deep/48"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 right-0 h-[36rem] w-[36rem] rounded-full bg-steel/25 blur-3xl"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy-deep/55 via-transparent to-transparent"
       />
 
-      <Container className="relative z-10 flex flex-1 items-center py-10 sm:py-14 lg:py-16">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left: Monumental Editorial Typography */}
-          <div ref={copyRef} className="will-change-transform lg:col-span-6 xl:col-span-7">
-            <div className="hero-rise hero-rise-1">
-              <Eyebrow dark>
-                Architecture &amp; Construction · {site.serviceAreas.join(" & ")}
-              </Eyebrow>
-            </div>
+      {/* Top Editorial Bar: Minimal Coordinates + Floor & Mode Toggles */}
+      <Container className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-3 pt-4">
+        <div className="hero-rise hero-rise-1 flex items-center gap-3 text-[0.68rem] font-medium uppercase tracking-[0.26em] text-ivory/80">
+          <span aria-hidden className="inline-block h-px w-8 bg-gold" />
+          <span>{site.serviceAreas.join(" · ")}</span>
+        </div>
 
+        <div className="hero-rise hero-rise-1 pointer-events-auto flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Inspect floor level"
+            className="flex items-center border border-ivory/20 bg-navy-deep/75 backdrop-blur-md"
+          >
+            {FLOORS.map((f) => {
+              const active = floorFocus === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFloorFocus(f.id)}
+                  className={`px-3 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] transition-colors ${
+                    active ? "bg-ivory text-navy" : "text-ivory/75 hover:text-gold"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Architectural 3D view mode"
+            className="flex items-center border border-ivory/20 bg-navy-deep/75 backdrop-blur-md"
+          >
+            {MODES.map((m) => {
+              const active = mode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMode(m.id)}
+                  className={`px-3 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] transition-colors ${
+                    active ? "bg-gold text-navy" : "text-ivory/75 hover:text-gold"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Container>
+
+      {/* Bottom Monumental Typography — Clean & Uncluttered */}
+      <Container className="pointer-events-none relative z-10 mt-auto pb-8 pt-20 sm:pb-12">
+        <div
+          ref={titleRef}
+          className="grid items-end gap-8 will-change-transform lg:grid-cols-12"
+        >
+          <div className="lg:col-span-8">
+            <p className="hero-rise hero-rise-1 text-[0.7rem] font-medium uppercase tracking-[0.3em] text-gold">
+              Architecture · Construction · Interiors
+            </p>
             <h1
               id="hero-title"
-              className="mt-7 font-display text-[clamp(3.3rem,7.8vw,7.4rem)] leading-[0.9] font-medium tracking-tight text-ivory"
+              className="mt-4 font-display text-[clamp(3.6rem,10.5vw,9.2rem)] leading-[0.88] font-medium tracking-tight text-ivory"
             >
               <span className="block overflow-hidden pb-1">
                 <span className="hero-line hero-line-1">We Build</span>
@@ -109,120 +178,50 @@ export function Hero() {
                 </span>
               </span>
             </h1>
-
-            <p className="hero-rise hero-rise-2 mt-7 max-w-lg text-base leading-relaxed text-mist sm:text-lg">
-              {site.name} crafts bespoke residential homes, custom elevations, renovations,
-              and interiors across Islamabad and Rawalpindi — from your drawings or designed
-              from first principles with our architects.
-            </p>
-
-            <div className="hero-rise hero-rise-3 mt-10 flex flex-col gap-4 sm:flex-row">
-              <ButtonLink href="/contact" variant="gold">
-                Request a Quotation
-                <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
-              </ButtonLink>
-              <ButtonLink href={whatsappLink()} variant="outlineLight" external>
-                <WhatsAppIcon />
-                Chat on WhatsApp
-              </ButtonLink>
-            </div>
-
-            {/* Quiet architectural specification strip */}
-            <div className="hero-rise hero-rise-4 mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-ivory/15 pt-6">
-              <div>
-                <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] text-gold">
-                  Discipline
-                </p>
-                <p className="mt-1.5 text-xs text-ivory/85 sm:text-sm">
-                  Design &amp; Build
-                </p>
-              </div>
-              <div>
-                <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] text-gold">
-                  Focus
-                </p>
-                <p className="mt-1.5 text-xs text-ivory/85 sm:text-sm">
-                  Residential Homes
-                </p>
-              </div>
-              <div>
-                <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] text-gold">
-                  Region
-                </p>
-                <p className="mt-1.5 text-xs text-ivory/85 sm:text-sm">
-                  ISB · RWP
-                </p>
-              </div>
-            </div>
           </div>
 
-          {/* Right: Clean, Unobstructed Portrait Architectural Composition */}
-          <div className="relative lg:col-span-6 xl:col-span-5">
-            <div className="relative mx-auto max-w-md pb-12 sm:pl-10 lg:max-w-none">
-              {/* Architectural gold corner registration marks */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -top-3 -right-3 hidden h-10 w-10 border-t border-r border-gold/60 sm:block"
-              />
-
-              {/* Primary Portrait Plate (3:4 native ratio, zero dark scrim) */}
-              <div
-                ref={primaryFrameRef}
-                className="hero-rise hero-rise-2 relative aspect-[3/4] w-full overflow-hidden border border-ivory/15 bg-navy-deep shadow-2xl shadow-black/40 will-change-transform"
+          <div className="hero-rise hero-rise-3 pointer-events-auto flex flex-col items-start gap-4 lg:col-span-4 lg:items-end lg:text-right">
+            {isInside && (
+              <button
+                type="button"
+                onClick={() => setFloorFocus("all")}
+                className="border border-ivory/35 bg-navy-deep/75 px-3.5 py-2 text-[0.62rem] font-medium uppercase tracking-[0.2em] text-ivory backdrop-blur-md transition-colors hover:border-gold hover:text-gold"
               >
-                <div
-                  ref={primaryMediaRef}
-                  className="relative h-full w-full will-change-transform"
-                >
-                  <Image
-                    src="/images/projects/2.jpeg"
-                    alt="Low-angle twilight view of a SWAZ Developers residence showing vertical architectural fins, stone cladding, and warm recessed lighting"
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 40vw, 92vw"
-                    className="object-cover object-center"
-                  />
-                </div>
-              </div>
+                ← Exit Interior
+              </button>
+            )}
 
-              {/* Clean plate caption below primary frame */}
-              <div className="mt-3 flex items-center justify-between text-[0.68rem] uppercase tracking-[0.22em] text-mist">
-                <span>Plate 01 · Twilight Facade</span>
-                <span className="text-gold">3:4 Original</span>
-              </div>
-
-              {/* Secondary floating parallax plate (native 3:4 portrait) */}
-              <div
-                ref={secondaryFrameRef}
-                className="hero-rise hero-rise-3 absolute bottom-0 left-0 hidden w-[42%] overflow-hidden border-2 border-navy bg-navy-deep shadow-2xl shadow-black/50 will-change-transform sm:block"
+            <div className="flex flex-wrap items-center gap-6">
+              <Link
+                href="/contact"
+                data-cursor="ENQUIRE"
+                className="group inline-flex items-center gap-3 border-b border-gold pb-1.5 text-xs font-medium uppercase tracking-[0.24em] text-gold transition-colors hover:border-ivory hover:text-ivory"
               >
-                <div className="relative aspect-[3/4] w-full">
-                  <Image
-                    src="/images/projects/1.jpeg"
-                    alt="Front twilight elevation and entrance approach of the completed residence"
-                    fill
-                    priority
-                    sizes="18vw"
-                    className="object-cover object-center"
-                  />
-                </div>
-              </div>
+                Request a Quotation
+                <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium uppercase tracking-[0.24em] text-ivory/75 transition-colors hover:text-gold"
+              >
+                WhatsApp
+              </a>
             </div>
           </div>
         </div>
       </Container>
 
-      {/* Bottom Editorial Control Bar */}
-      <div className="relative z-10 border-t border-ivory/12 bg-navy-deep/60 backdrop-blur-sm">
-        <Container className="flex items-center justify-between py-4">
-          <p className="text-[0.68rem] font-medium uppercase tracking-[0.26em] text-mist">
-            SWAZ Developers · Architectural Construction Studio
-          </p>
+      {/* Bottom Minimalist Architectural Scroll Rail */}
+      <div className="relative z-10 border-t border-ivory/15 bg-navy-deep/75 backdrop-blur-md">
+        <Container className="flex items-center justify-between py-4 text-[0.65rem] font-medium uppercase tracking-[0.26em] text-mist">
+          <span>SWAZ Developers</span>
           <a
             href="#about-intro"
-            className="inline-flex items-center gap-3 text-[0.68rem] font-medium uppercase tracking-[0.26em] text-ivory/80 transition-colors hover:text-gold"
+            className="inline-flex items-center gap-3 text-ivory/85 transition-colors hover:text-gold"
           >
-            <span>Scroll to explore</span>
+            <span>Scroll</span>
             <span aria-hidden className="relative h-5 w-px overflow-hidden bg-ivory/25">
               <span className="scroll-indicator-line absolute inset-0 bg-gold" />
             </span>

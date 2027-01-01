@@ -43,55 +43,59 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-[background-color,border-color,color,backdrop-filter] duration-500 ${
+      className={`sticky top-0 z-40 transition-[background-color,border-color,color,backdrop-filter,box-shadow] duration-500 ${
         open
-          ? "border-b border-ivory/10 bg-navy text-ivory"
+          ? "border-b border-ivory/15 bg-navy text-ivory"
           : isHome
             ? scrolled
-              ? "border-b border-ivory/12 bg-navy/92 text-ivory backdrop-blur-md"
-              : "border-b border-ivory/10 bg-navy/25 text-ivory backdrop-blur-[2px]"
+              ? "border-b border-gold/20 bg-navy-deep/92 text-ivory shadow-lg shadow-black/25 backdrop-blur-xl"
+              : "border-b border-ivory/10 bg-navy-deep/35 text-ivory backdrop-blur-md"
             : scrolled
-              ? "border-b border-navy/10 bg-ivory/95 text-navy backdrop-blur-md"
+              ? "border-b border-navy/12 bg-ivory/95 text-navy shadow-sm backdrop-blur-xl"
               : "border-b border-navy/10 bg-ivory text-navy"
       }`}
     >
       <ScrollProgress />
-      <Container className="flex h-20 items-center justify-between">
+      <Container className="flex h-20 items-center justify-between gap-6">
         <Logo light={isDarkBar} onClick={close} />
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-10">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={isActive(link.href) ? "page" : undefined}
-                  className={`relative py-2 text-sm tracking-wide transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-gold after:transition-transform after:duration-300 ${
-                    isDarkBar
-                      ? isActive(link.href)
-                        ? "text-ivory after:scale-x-100"
-                        : "text-ivory/80 hover:text-ivory after:scale-x-0 hover:after:scale-x-100"
-                      : isActive(link.href)
-                        ? "text-navy after:scale-x-100"
-                        : "text-slate hover:text-navy after:scale-x-0 hover:after:scale-x-100"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+          <ul className="flex items-center gap-9">
+            {navLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative py-2 text-xs font-medium uppercase tracking-[0.2em] transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:origin-left after:bg-gold after:transition-transform after:duration-300 ${
+                      isDarkBar
+                        ? active
+                          ? "text-ivory after:scale-x-100"
+                          : "text-ivory/75 hover:text-ivory after:scale-x-0 hover:after:scale-x-100"
+                        : active
+                          ? "text-navy after:scale-x-100"
+                          : "text-slate hover:text-navy after:scale-x-0 hover:after:scale-x-100"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link
             href="/contact"
-            className={buttonClasses(
-              isDarkBar ? "gold" : "primary",
-              "hidden px-6 py-2.5 sm:inline-flex",
-            )}
+            className={`hidden items-center gap-2 border px-5 py-2.5 text-[0.68rem] font-medium uppercase tracking-[0.22em] transition-all duration-300 sm:inline-flex ${
+              isDarkBar
+                ? "border-gold/70 bg-gold/10 text-gold hover:bg-gold hover:text-navy"
+                : "border-navy bg-navy text-ivory hover:border-gold hover:bg-gold hover:text-navy"
+            }`}
           >
-            Request a Quote
+            Request Quote
           </Link>
           <button
             type="button"
